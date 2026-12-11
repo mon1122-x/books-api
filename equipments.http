@@ -1,0 +1,37 @@
+@host = http://localhost:3000/v1
+
+### ดึงรายการอุปกรณ์ทั้งหมด (ค่าเริ่มต้น)
+GET {{host}}/equipments
+
+### กรองเฉพาะ type และ status พร้อมกัน
+GET {{host}}/equipments?type=camera&status=available&page=1&limit=10
+
+### ค้นหาจากชื่ออุปกรณ์ (ไม่แยกตัวพิมพ์ใหญ่-เล็ก)
+GET {{host}}/equipments/search?q=canon
+
+### ดึงอุปกรณ์รายตัวตาม id
+GET {{host}}/equipments/1
+
+### สร้างอุปกรณ์ใหม่
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Sony FX3",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 1200,
+  "year": 2568
+}
+
+### แก้ไขข้อมูลอุปกรณ์บางส่วน
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "status": "borrowed",
+  "pricePerDay": 550
+}
+
+### ลบอุปกรณ์ตาม id
+DELETE {{host}}/equipments/1
