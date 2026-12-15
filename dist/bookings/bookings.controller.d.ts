@@ -1,11 +1,10 @@
 import { BookingsService } from './bookings.service.js';
-import type { CreateBookingDto } from './dto/create-booking.dto.js';
-import type { UpdateBookingDto } from './dto/update-booking.dto.js';
+import { type CreateBookingDto, type UpdateBookingDto, type QueryBookingsDto, type SearchBookingsDto } from './schemas/booking.schema.js';
 export declare class BookingsController {
     private readonly bookingsService;
     constructor(bookingsService: BookingsService);
     private validatePayload;
-    findAll(room?: string, date?: string, page?: string, limit?: string): {
+    findAll(query: QueryBookingsDto): {
         data: import("./bookings.data.js").Booking[];
         meta: {
             page: number;
@@ -14,7 +13,7 @@ export declare class BookingsController {
             totalPages: number;
         };
     };
-    search(q?: string): {
+    search(query: SearchBookingsDto): {
         data: import("./bookings.data.js").Booking[];
     };
     findOne(id: number): import("./bookings.data.js").Booking;

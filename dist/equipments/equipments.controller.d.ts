@@ -1,10 +1,10 @@
-import type { EquipmentStatus, EquipmentType } from './equipments.data.js';
 import { EquipmentsService } from './equipments.service.js';
+import { type CreateEquipmentDto, type UpdateEquipmentDto, type QueryEquipmentsDto, type SearchEquipmentsDto } from './schemas/equipment.schema.js';
 export declare class EquipmentsController {
     private readonly equipmentsService;
     constructor(equipmentsService: EquipmentsService);
     private validatePayload;
-    findAll(type?: string, status?: string, page?: string, limit?: string): {
+    findAll(query: QueryEquipmentsDto): {
         data: import("./equipments.data.js").Equipment[];
         meta: {
             page: number;
@@ -13,23 +13,11 @@ export declare class EquipmentsController {
             totalPages: number;
         };
     };
-    search(q?: string): {
+    search(query: SearchEquipmentsDto): {
         data: import("./equipments.data.js").Equipment[];
     };
     findOne(id: number): import("./equipments.data.js").Equipment;
-    create(body: {
-        name: string;
-        type: EquipmentType;
-        status: EquipmentStatus;
-        pricePerDay: number;
-        year: number;
-    }): import("./equipments.data.js").Equipment;
-    update(id: number, body: {
-        name?: string;
-        type?: EquipmentType;
-        status?: EquipmentStatus;
-        pricePerDay?: number;
-        year?: number;
-    }): import("./equipments.data.js").Equipment;
+    create(dto: CreateEquipmentDto): import("./equipments.data.js").Equipment;
+    update(id: number, dto: UpdateEquipmentDto): import("./equipments.data.js").Equipment;
     remove(id: number): void;
 }

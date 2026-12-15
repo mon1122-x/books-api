@@ -12,7 +12,8 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, } from '@nestjs/common';
 import { BookingsService } from './bookings.service.js';
-const MAX_LIMIT = 50;
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
+import { CreateBookingSchema, UpdateBookingSchema, QueryBookingsSchema, SearchBookingsSchema, } from './schemas/booking.schema.js';
 const ALLOWED_ROOMS = ['R301', 'R302', 'R401', 'R402'];
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 function isValidDateString(value) {
@@ -44,7 +45,8 @@ let BookingsController = class BookingsController {
             }
         }
         if (payload.date !== undefined) {
-            if (typeof payload.date !== 'string' || !isValidDateString(payload.date)) {
+            if (typeof payload.date !== 'string' ||
+                !isValidDateString(payload.date)) {
                 throw new BadRequestException('date ต้องเป็นข้อความรูปแบบ YYYY-MM-DD');
             }
         }
@@ -63,43 +65,22 @@ let BookingsController = class BookingsController {
             }
         }
     }
-    findAll(room, date, page = '1', limit = '10') {
-        if (room !== undefined && !ALLOWED_ROOMS.includes(room)) {
-            throw new BadRequestException('room ต้องเป็น R301, R302, R401 หรือ R402');
-        }
-        if (date !== undefined && !isValidDateString(date)) {
-            throw new BadRequestException('date ต้องเป็นข้อความรูปแบบ YYYY-MM-DD');
-        }
-        const pageNumber = Number(page);
-        const limitNumber = Number(limit);
-        if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-            throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-        }
-        if (!Number.isInteger(limitNumber) ||
-            limitNumber < 1 ||
-            limitNumber > MAX_LIMIT) {
-            throw new BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
-        }
-        return this.bookingsService.findAll(room, date, pageNumber, limitNumber);
+    findAll(query) {
+        return this.bookingsService.findAll(query.room, query.date, query.page, query.limit);
     }
-    search(q) {
-        if (!q || q.trim() === '') {
-            throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
-        }
-        return { data: this.bookingsService.search(q) };
+    search(query) {
+        return { data: this.bookingsService.search(query.q) };
     }
     findOne(id) {
         return this.bookingsService.findOne(id);
     }
     create(dto) {
-        this.validatePayload(dto);
         return this.bookingsService.create({
             ...dto,
             room: dto.room,
         });
     }
     update(id, dto) {
-        this.validatePayload(dto);
         return this.bookingsService.update(id, {
             ...dto,
             room: dto.room,
@@ -111,19 +92,16 @@ let BookingsController = class BookingsController {
 };
 __decorate([
     Get(),
-    __param(0, Query('room')),
-    __param(1, Query('date')),
-    __param(2, Query('page')),
-    __param(3, Query('limit')),
+    __param(0, Query(new ZodValidationPipe(QueryBookingsSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object, Object]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], BookingsController.prototype, "findAll", null);
 __decorate([
     Get('search'),
-    __param(0, Query('q')),
+    __param(0, Query(new ZodValidationPipe(SearchBookingsSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], BookingsController.prototype, "search", null);
 __decorate([
@@ -135,17 +113,17 @@ __decorate([
 ], BookingsController.prototype, "findOne", null);
 __decorate([
     Post(),
-    __param(0, Body()),
+    __param(0, Body(new ZodValidationPipe(CreateBookingSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Function]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], BookingsController.prototype, "create", null);
 __decorate([
     Patch(':id'),
     __param(0, Param('id', ParseIntPipe)),
-    __param(1, Body()),
+    __param(1, Body(new ZodValidationPipe(UpdateBookingSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, Function]),
+    __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], BookingsController.prototype, "update", null);
 __decorate([

@@ -12,7 +12,8 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, } from '@nestjs/common';
 import { MenusService } from './menus.service.js';
-const MAX_LIMIT = 50;
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
+import { CreateMenuSchema, UpdateMenuSchema, QueryMenusSchema, SearchMenusSchema, } from './schemas/menu.schema.js';
 const ALLOWED_CATEGORIES = ['rice', 'noodle', 'drink', 'dessert'];
 let MenusController = class MenusController {
     menusService;
@@ -53,47 +54,22 @@ let MenusController = class MenusController {
             }
         }
     }
-    findAll(shop, maxPrice, page = '1', limit = '10') {
-        let parsedMaxPrice;
-        if (maxPrice !== undefined) {
-            if (!/^-?\d+$/.test(maxPrice.trim())) {
-                throw new BadRequestException('maxPrice ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
-            }
-            parsedMaxPrice = Number(maxPrice);
-            if (!Number.isInteger(parsedMaxPrice) || parsedMaxPrice < 0) {
-                throw new BadRequestException('maxPrice ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
-            }
-        }
-        const pageNumber = Number(page);
-        const limitNumber = Number(limit);
-        if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-            throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-        }
-        if (!Number.isInteger(limitNumber) ||
-            limitNumber < 1 ||
-            limitNumber > MAX_LIMIT) {
-            throw new BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
-        }
-        return this.menusService.findAll(shop, parsedMaxPrice, pageNumber, limitNumber);
+    findAll(query) {
+        return this.menusService.findAll(query.shop, query.maxPrice, query.page, query.limit);
     }
-    search(q) {
-        if (!q || q.trim() === '') {
-            throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
-        }
-        return { data: this.menusService.search(q) };
+    search(query) {
+        return { data: this.menusService.search(query.q) };
     }
     findOne(id) {
         return this.menusService.findOne(id);
     }
     create(dto) {
-        this.validatePayload(dto);
         return this.menusService.create({
             ...dto,
             category: dto.category,
         });
     }
     update(id, dto) {
-        this.validatePayload(dto);
         return this.menusService.update(id, {
             ...dto,
             category: dto.category,
@@ -105,19 +81,16 @@ let MenusController = class MenusController {
 };
 __decorate([
     Get(),
-    __param(0, Query('shop')),
-    __param(1, Query('maxPrice')),
-    __param(2, Query('page')),
-    __param(3, Query('limit')),
+    __param(0, Query(new ZodValidationPipe(QueryMenusSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object, Object]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], MenusController.prototype, "findAll", null);
 __decorate([
     Get('search'),
-    __param(0, Query('q')),
+    __param(0, Query(new ZodValidationPipe(SearchMenusSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], MenusController.prototype, "search", null);
 __decorate([
@@ -129,17 +102,17 @@ __decorate([
 ], MenusController.prototype, "findOne", null);
 __decorate([
     Post(),
-    __param(0, Body()),
+    __param(0, Body(new ZodValidationPipe(CreateMenuSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Function]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], MenusController.prototype, "create", null);
 __decorate([
     Patch(':id'),
     __param(0, Param('id', ParseIntPipe)),
-    __param(1, Body()),
+    __param(1, Body(new ZodValidationPipe(UpdateMenuSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, Function]),
+    __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], MenusController.prototype, "update", null);
 __decorate([

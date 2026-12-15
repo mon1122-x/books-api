@@ -12,7 +12,8 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, } from '@nestjs/common';
 import { EquipmentsService } from './equipments.service.js';
-const MAX_LIMIT = 50;
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
+import { CreateEquipmentSchema, UpdateEquipmentSchema, QueryEquipmentsSchema, SearchEquipmentsSchema, } from './schemas/equipment.schema.js';
 const ALLOWED_TYPES = ['camera', 'laptop', 'sensor', 'projector'];
 const ALLOWED_STATUSES = ['available', 'borrowed', 'repair'];
 let EquipmentsController = class EquipmentsController {
@@ -31,7 +32,8 @@ let EquipmentsController = class EquipmentsController {
         if (payload.type !== undefined && !ALLOWED_TYPES.includes(payload.type)) {
             throw new BadRequestException('type ต้องเป็น camera, laptop, sensor หรือ projector');
         }
-        if (payload.status !== undefined && !ALLOWED_STATUSES.includes(payload.status)) {
+        if (payload.status !== undefined &&
+            !ALLOWED_STATUSES.includes(payload.status)) {
             throw new BadRequestException('status ต้องเป็น available, borrowed หรือ repair');
         }
         if (payload.pricePerDay !== undefined) {
@@ -49,41 +51,20 @@ let EquipmentsController = class EquipmentsController {
             }
         }
     }
-    findAll(type, status, page = '1', limit = '10') {
-        if (type !== undefined && !ALLOWED_TYPES.includes(type)) {
-            throw new BadRequestException('type ต้องเป็น camera, laptop, sensor หรือ projector');
-        }
-        if (status !== undefined && !ALLOWED_STATUSES.includes(status)) {
-            throw new BadRequestException('status ต้องเป็น available, borrowed หรือ repair');
-        }
-        const pageNumber = Number(page);
-        const limitNumber = Number(limit);
-        if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-            throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-        }
-        if (!Number.isInteger(limitNumber) ||
-            limitNumber < 1 ||
-            limitNumber > MAX_LIMIT) {
-            throw new BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
-        }
-        return this.equipmentsService.findAll(type, status, pageNumber, limitNumber);
+    findAll(query) {
+        return this.equipmentsService.findAll(query.type, query.status, query.page, query.limit);
     }
-    search(q) {
-        if (!q || q.trim() === '') {
-            throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
-        }
-        return { data: this.equipmentsService.search(q) };
+    search(query) {
+        return { data: this.equipmentsService.search(query.q) };
     }
     findOne(id) {
         return this.equipmentsService.findOne(id);
     }
-    create(body) {
-        this.validatePayload(body);
-        return this.equipmentsService.create(body);
+    create(dto) {
+        return this.equipmentsService.create(dto);
     }
-    update(id, body) {
-        this.validatePayload(body);
-        return this.equipmentsService.update(id, body);
+    update(id, dto) {
+        return this.equipmentsService.update(id, dto);
     }
     remove(id) {
         this.equipmentsService.remove(id);
@@ -91,19 +72,16 @@ let EquipmentsController = class EquipmentsController {
 };
 __decorate([
     Get(),
-    __param(0, Query('type')),
-    __param(1, Query('status')),
-    __param(2, Query('page')),
-    __param(3, Query('limit')),
+    __param(0, Query(new ZodValidationPipe(QueryEquipmentsSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object, Object]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], EquipmentsController.prototype, "findAll", null);
 __decorate([
     Get('search'),
-    __param(0, Query('q')),
+    __param(0, Query(new ZodValidationPipe(SearchEquipmentsSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], EquipmentsController.prototype, "search", null);
 __decorate([
@@ -115,7 +93,7 @@ __decorate([
 ], EquipmentsController.prototype, "findOne", null);
 __decorate([
     Post(),
-    __param(0, Body()),
+    __param(0, Body(new ZodValidationPipe(CreateEquipmentSchema))),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
@@ -123,7 +101,7 @@ __decorate([
 __decorate([
     Patch(':id'),
     __param(0, Param('id', ParseIntPipe)),
-    __param(1, Body()),
+    __param(1, Body(new ZodValidationPipe(UpdateEquipmentSchema))),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)

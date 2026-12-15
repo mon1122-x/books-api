@@ -1,11 +1,10 @@
-import type { CreateMenuDto } from './dto/create-menu.dto.js';
-import type { UpdateMenuDto } from './dto/update-menu.dto.js';
 import { MenusService } from './menus.service.js';
+import { type CreateMenuDto, type UpdateMenuDto, type QueryMenusDto, type SearchMenusDto } from './schemas/menu.schema.js';
 export declare class MenusController {
     private readonly menusService;
     constructor(menusService: MenusService);
     private validatePayload;
-    findAll(shop?: string, maxPrice?: string, page?: string, limit?: string): {
+    findAll(query: QueryMenusDto): {
         data: import("./menus.data.js").Menu[];
         meta: {
             page: number;
@@ -14,7 +13,7 @@ export declare class MenusController {
             totalPages: number;
         };
     };
-    search(q?: string): {
+    search(query: SearchMenusDto): {
         data: import("./menus.data.js").Menu[];
     };
     findOne(id: number): import("./menus.data.js").Menu;

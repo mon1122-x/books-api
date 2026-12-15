@@ -1,37 +1,64 @@
 @host = http://localhost:3000/v1
 
-### ดึงรายการจองห้องทั้งหมด
-GET {{host}}/bookings
+### 1. GET /v1/bookings?page=1&limit=3 -> 200
+GET {{host}}/bookings?page=1&limit=3
 
-### กรองตาม room และ date พร้อมกัน
-GET {{host}}/bookings?room=R301&date=2026-12-10&page=1&limit=10
+### 2. GET /v1/bookings?room=R301&date=2026-12-10 -> 200
+GET {{host}}/bookings?room=R301&date=2026-12-10
 
-### ค้นหาจากชื่อผู้จอง (ไม่แยกตัวพิมพ์ใหญ่-เล็ก)
-GET {{host}}/bookings/search?q=somchai
+### 3. GET /v1/bookings?date=2026-13-45 -> 400
+GET {{host}}/bookings?date=2026-13-45
 
-### ดึงข้อมูลการจองรายตัวตาม id
-GET {{host}}/bookings/1
+### 4. GET /v1/bookings?page=0 -> 400
+GET {{host}}/bookings?page=0
 
-### สร้างการจองห้องใหม่
+### 5. GET /v1/bookings?limit=100 -> 400
+GET {{host}}/bookings?limit=100
+
+### 6. GET /v1/bookings/search?q= -> 400
+GET {{host}}/bookings/search?q=
+
+### 7. POST /v1/bookings (ข้อมูลไม่ถูกต้อง: startHour นอกช่วง 8-18, hours เกิน 4) -> 400
 POST {{host}}/bookings
 Content-Type: application/json
 
 {
-  "room": "R401",
-  "bookedBy": "Narin Chai",
+  "room": "R301",
+  "bookedBy": "ผู้ทดสอบ",
   "date": "2026-12-15",
-  "startHour": 9,
+  "startHour": 20,
+  "hours": 6
+}
+
+### 8. POST /v1/bookings (แอบส่ง id: 1 มาด้วย) -> 201 (id ถูกตัดทิ้ง ได้ id: 11)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "id": 1,
+  "room": "R301",
+  "bookedBy": "Chayanan Naksisuk",
+  "date": "2026-12-15",
+  "startHour": 10,
   "hours": 2
 }
 
-### แก้ไขข้อมูลการจองบางส่วน
+### 9. PATCH /v1/bookings/1 ด้วย Body {} -> 400
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{}
+
+### 10. PATCH /v1/bookings/1 ด้วย { "id": 99 } -> 400
 PATCH {{host}}/bookings/1
 Content-Type: application/json
 
 {
-  "startHour": 10,
-  "hours": 3
+  "id": 99
 }
 
-### ลบการจองตาม id
-DELETE {{host}}/bookings/1
+### 11. GET /v1/bookings/abc -> 400
+GET {{host}}/bookings/abc
+
+### 12. GET /v1/bookings/99 -> 404
+GET {{host}}/bookings/99

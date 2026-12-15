@@ -1,23 +1,64 @@
-export type BookingRoom = 'R301' | 'R302' | 'R401' | 'R402';
+@host = http://localhost:3000/v1
 
-export type Booking = {
-  id: number;
-  room: BookingRoom;
-  bookedBy: string;
-  date: string;
-  startHour: number;
-  hours: number;
-};
+### 1. GET /v1/menus?page=1&limit=3 -> 200
+GET {{host}}/menus?page=1&limit=3
 
-export const bookings: Booking[] = [
-  { id: 1, room: 'R301', bookedBy: 'Somchai Prasert', date: '2026-12-10', startHour: 9, hours: 2 },
-  { id: 2, room: 'R302', bookedBy: 'Suda Chaiyaphum', date: '2026-12-10', startHour: 13, hours: 3 },
-  { id: 3, room: 'R401', bookedBy: 'Anan Thongdee', date: '2026-12-11', startHour: 10, hours: 1 },
-  { id: 4, room: 'R402', bookedBy: 'Kanya Sriสุข', date: '2026-12-11', startHour: 14, hours: 4 },
-  { id: 5, room: 'R301', bookedBy: 'Nattapong Boonma', date: '2026-12-12', startHour: 8, hours: 2 },
-  { id: 6, room: 'R302', bookedBy: 'Waranya Jaidee', date: '2026-12-12', startHour: 15, hours: 2 },
-  { id: 7, room: 'R401', bookedBy: 'Pongsakorn Meesuk', date: '2026-12-13', startHour: 11, hours: 3 },
-  { id: 8, room: 'R402', bookedBy: 'Siriporn Kaewta', date: '2026-12-13', startHour: 16, hours: 2 },
-  { id: 9, room: 'R301', bookedBy: 'Thanawat Rungruang', date: '2026-12-14', startHour: 9, hours: 4 },
-  { id: 10, room: 'R302', bookedBy: 'Patcharee Wattana', date: '2026-12-14', startHour: 12, hours: 1 },
-];
+### 2. GET /v1/menus?shop=Jay Lek Kitchen&maxPrice=55 -> 200
+GET {{host}}/menus?shop=Jay Lek Kitchen&maxPrice=55
+
+### 3. GET /v1/menus?maxPrice=-5 -> 400
+GET {{host}}/menus?maxPrice=-5
+
+### 4. GET /v1/menus?page=0 -> 400
+GET {{host}}/menus?page=0
+
+### 5. GET /v1/menus?limit=100 -> 400
+GET {{host}}/menus?limit=100
+
+### 6. GET /v1/menus/search?q= -> 400
+GET {{host}}/menus/search?q=
+
+### 7. POST /v1/menus (ข้อมูลไม่ถูกต้อง: price ต่ำกว่า 10, spicyLevel เกิน 5) -> 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูทดสอบ",
+  "shop": "ร้านทดสอบ",
+  "category": "rice",
+  "price": 5,
+  "spicyLevel": 9
+}
+
+### 8. POST /v1/menus (แอบส่ง id: 1 มาด้วย) -> 201 (id ถูกตัดทิ้ง ได้ id: 11)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Pad Kra Pao Talay",
+  "shop": "Jay Lek Kitchen",
+  "category": "rice",
+  "price": 75,
+  "spicyLevel": 4
+}
+
+### 9. PATCH /v1/menus/1 ด้วย Body {} -> 400
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{}
+
+### 10. PATCH /v1/menus/1 ด้วย { "id": 99 } -> 400
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### 11. GET /v1/menus/abc -> 400
+GET {{host}}/menus/abc
+
+### 12. GET /v1/menus/99 -> 404
+GET {{host}}/menus/99

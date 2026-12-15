@@ -1,54 +1,60 @@
 @host = http://localhost:3000/v1
 
-### 1. อ่านรายการหน้าแรก หน้าละ 3 รายการ (คาดหวัง 200)
+### 1. GET /v1/books?page=1&limit=3 -> 200
 GET {{host}}/books?page=1&limit=3
 
-### 2. กรองตามหมวดหมู่ programming (คาดหวัง 200)
-GET {{host}}/books?category=programming
+### 2. GET /v1/books?page=0 -> 400 (field: page)
+GET {{host}}/books?page=0
 
-### 3. ค้นหาจากคำสำคัญ (คาดหวัง 200)
-GET {{host}}/books/search?q=ฐานข้อมูล
+### 3. GET /v1/books?limit=100 -> 400 (field: limit)
+GET {{host}}/books?limit=100
 
-### 4. อ่านหนังสือรายตัวรหัส 3 (คาดหวัง 200)
-GET {{host}}/books/3
+### 4. GET /v1/books?category=unknown -> 400 (field: category)
+GET {{host}}/books?category=unknown
 
-### 5. สร้างรายการใหม่ (คาดหวัง 201)
+### 5. GET /v1/books/search?q= -> 400
+GET {{host}}/books/search?q=
+
+### 6. POST /v1/books (ไม่ส่ง title และ price ติดลบ) -> 400
 POST {{host}}/books
 Content-Type: application/json
 
 {
-  "title": "วิศวกรรมซอฟต์แวร์",
-  "author": "สิรินทร์ ใจงาม",
+  "author": "ผู้ทดสอบ",
   "category": "programming",
-  "price": 440,
+  "price": -10,
   "year": 2567
 }
 
-### 6. แก้ราคาหนังสือเล่มที่ 3 (คาดหวัง 200)
+### 7. POST /v1/books (แอบส่ง id: 1 พร้อมข้อมูลครบ) -> 201
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "หนังสือทดสอบ",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 200,
+  "year": 2567
+}
+
+### 8. PATCH /v1/books/3 ด้วย Body {} -> 400
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### 9. PATCH /v1/books/3 ด้วย { "id": 99 } -> 400
 PATCH {{host}}/books/3
 Content-Type: application/json
 
 {
-  "price": 350
+  "id": 99
 }
 
-### 7. ลบหนังสือเล่มที่ 11 ที่เพิ่งสร้าง (คาดหวัง 204 และไม่มี Body)
-DELETE {{host}}/books/11
-
-### [ผิดเงื่อนไข 1] page น้อยกว่า 1 (คาดหวัง 400)
-GET {{host}}/books?page=0
-
-### [ผิดเงื่อนไข 2] limit เกินเพดาน 50 (คาดหวัง 400)
-GET {{host}}/books?limit=100
-
-### [ผิดเงื่อนไข 3] ไม่ระบุคำค้น q (คาดหวัง 400)
-GET {{host}}/books/search
-
-### [ผิดเงื่อนไข 4] id ไม่ใช่ตัวเลข (คาดหวัง 400)
+### 10. GET /v1/books/abc -> 400
 GET {{host}}/books/abc
 
-### [ผิดเงื่อนไข 5] ไม่พบหนังสือรหัส 99 (คาดหวัง 404)
+### 11. GET /v1/books/99 -> 404
 GET {{host}}/books/99
-
-### [ผิดเงื่อนไข 6] เรียกเส้นทางโดยไม่ระบุเวอร์ชัน /v1 (คาดหวัง 404)
-GET http://localhost:3000/books/3

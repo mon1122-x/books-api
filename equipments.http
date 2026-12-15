@@ -1,37 +1,64 @@
 @host = http://localhost:3000/v1
 
-### ดึงรายการอุปกรณ์ทั้งหมด (ค่าเริ่มต้น)
-GET {{host}}/equipments
+### 1. GET /v1/equipments?page=1&limit=3 -> 200
+GET {{host}}/equipments?page=1&limit=3
 
-### กรองเฉพาะ type และ status พร้อมกัน
-GET {{host}}/equipments?type=camera&status=available&page=1&limit=10
+### 2. GET /v1/equipments?type=camera&status=available -> 200
+GET {{host}}/equipments?type=camera&status=available
 
-### ค้นหาจากชื่ออุปกรณ์ (ไม่แยกตัวพิมพ์ใหญ่-เล็ก)
-GET {{host}}/equipments/search?q=canon
+### 3. GET /v1/equipments?page=0 -> 400
+GET {{host}}/equipments?page=0
 
-### ดึงอุปกรณ์รายตัวตาม id
-GET {{host}}/equipments/1
+### 4. GET /v1/equipments?limit=100 -> 400
+GET {{host}}/equipments?limit=100
 
-### สร้างอุปกรณ์ใหม่
+### 5. GET /v1/equipments?type=drone -> 400
+GET {{host}}/equipments?type=drone
+
+### 6. GET /v1/equipments/search?q= -> 400
+GET {{host}}/equipments/search?q=
+
+### 7. POST /v1/equipments (ข้อมูลไม่ครบ/ค่าเกินช่วง) -> 400
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
-  "name": "Sony FX3",
+  "name": "ชุดทดสอบ",
   "type": "camera",
   "status": "available",
-  "pricePerDay": 1200,
-  "year": 2568
+  "pricePerDay": 99999,
+  "year": 2567
 }
 
-### แก้ไขข้อมูลอุปกรณ์บางส่วน
+### 8. POST /v1/equipments (แอบส่ง id: 1 มาด้วย) -> 201 (id ถูกตัดทิ้ง ได้ id: 11)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "Tripod Pro",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 250,
+  "year": 2567
+}
+
+### 9. PATCH /v1/equipments/1 ด้วย Body {} -> 400
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### 10. PATCH /v1/equipments/1 ด้วย { "id": 99 } -> 400
 PATCH {{host}}/equipments/1
 Content-Type: application/json
 
 {
-  "status": "borrowed",
-  "pricePerDay": 550
+  "id": 99
 }
 
-### ลบอุปกรณ์ตาม id
-DELETE {{host}}/equipments/1
+### 11. GET /v1/equipments/abc -> 400
+GET {{host}}/equipments/abc
+
+### 12. GET /v1/equipments/99 -> 404
+GET {{host}}/equipments/99
