@@ -3,7 +3,6 @@ import { type CreateEquipmentDto, type UpdateEquipmentDto, type QueryEquipmentsD
 export declare class EquipmentsController {
     private readonly equipmentsService;
     constructor(equipmentsService: EquipmentsService);
-    private validatePayload;
     findAll(query: QueryEquipmentsDto): {
         data: import("./equipments.data.js").Equipment[];
         meta: {

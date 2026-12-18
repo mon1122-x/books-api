@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -25,75 +24,9 @@ import {
   type SearchMenusDto,
 } from './schemas/menu.schema.js';
 
-const ALLOWED_CATEGORIES: string[] = ['rice', 'noodle', 'drink', 'dessert'];
-
 @Controller({ path: 'menus', version: '1' })
 export class MenusController {
   constructor(private readonly menusService: MenusService) {}
-
-  // เก็บ validatePayload เดิมไว้พ่วงกับงานเก่า
-  private validatePayload(payload: {
-    name?: string;
-    shop?: string;
-    category?: string;
-    price?: number;
-    spicyLevel?: number;
-  }) {
-    if (payload.name !== undefined) {
-      if (
-        typeof payload.name !== 'string' ||
-        payload.name.length < 1 ||
-        payload.name.length > 120
-      ) {
-        throw new BadRequestException(
-          'name ต้องเป็นข้อความความยาว 1 ถึง 120 อักขระ',
-        );
-      }
-    }
-
-    if (payload.shop !== undefined) {
-      if (
-        typeof payload.shop !== 'string' ||
-        payload.shop.length < 1 ||
-        payload.shop.length > 60
-      ) {
-        throw new BadRequestException(
-          'shop ต้องเป็นข้อความความยาว 1 ถึง 60 อักขระ',
-        );
-      }
-    }
-
-    if (
-      payload.category !== undefined &&
-      !ALLOWED_CATEGORIES.includes(payload.category)
-    ) {
-      throw new BadRequestException(
-        'category ต้องเป็น rice, noodle, drink หรือ dessert',
-      );
-    }
-
-    if (payload.price !== undefined) {
-      if (
-        !Number.isInteger(payload.price) ||
-        payload.price < 10 ||
-        payload.price > 500
-      ) {
-        throw new BadRequestException('price ต้องเป็นจำนวนเต็มตั้งแต่ 10 ถึง 500');
-      }
-    }
-
-    if (payload.spicyLevel !== undefined) {
-      if (
-        !Number.isInteger(payload.spicyLevel) ||
-        payload.spicyLevel < 0 ||
-        payload.spicyLevel > 5
-      ) {
-        throw new BadRequestException(
-          'spicyLevel ต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 5',
-        );
-      }
-    }
-  }
 
   @Get()
   findAll(

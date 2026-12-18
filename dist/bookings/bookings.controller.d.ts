@@ -3,7 +3,6 @@ import { type CreateBookingDto, type UpdateBookingDto, type QueryBookingsDto, ty
 export declare class BookingsController {
     private readonly bookingsService;
     constructor(bookingsService: BookingsService);
-    private validatePayload;
     findAll(query: QueryBookingsDto): {
         data: import("./bookings.data.js").Booking[];
         meta: {

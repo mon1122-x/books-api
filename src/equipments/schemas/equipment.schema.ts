@@ -14,7 +14,7 @@ export const EquipmentStatusSchema = z.enum(
   },
 );
 
-export const CreateEquipmentSchema = z.object({
+const EquipmentBaseSchema = z.object({
   name: z
     .string({ error: 'name ต้องเป็นข้อความความยาว 1 ถึง 120 อักขระ' })
     .trim()
@@ -34,11 +34,25 @@ export const CreateEquipmentSchema = z.object({
     .max(2569, 'year ต้องเป็นจำนวนเต็มตั้งแต่ 2550 ถึง 2569'),
 });
 
-export const UpdateEquipmentSchema = CreateEquipmentSchema.partial()
+const repairPriceRule = (data: { status?: string; pricePerDay?: number }) =>
+  !(data.status === 'repair' && data.pricePerDay !== undefined && data.pricePerDay !== 0);
+
+const repairPriceError = {
+  message: 'อุปกรณ์ที่อยู่ในสถานะ repair ต้องมี pricePerDay เป็น 0 เท่านั้น',
+  path: ['pricePerDay'],
+};
+
+export const CreateEquipmentSchema = EquipmentBaseSchema.refine(
+  repairPriceRule,
+  repairPriceError,
+);
+
+export const UpdateEquipmentSchema = EquipmentBaseSchema.partial()
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'ต้องระบุข้อมูลที่ต้องการแก้ไขอย่างน้อย 1 เขตข้อมูล',
-  });
+  })
+  .refine(repairPriceRule, repairPriceError);
 
 export const QueryEquipmentsSchema = z.object({
   type: EquipmentTypeSchema.optional(),

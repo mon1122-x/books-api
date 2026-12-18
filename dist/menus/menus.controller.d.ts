@@ -3,7 +3,6 @@ import { type CreateMenuDto, type UpdateMenuDto, type QueryMenusDto, type Search
 export declare class MenusController {
     private readonly menusService;
     constructor(menusService: MenusService);
-    private validatePayload;
     findAll(query: QueryMenusDto): {
         data: import("./menus.data.js").Menu[];
         meta: {

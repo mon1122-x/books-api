@@ -10,49 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query, } from '@nestjs/common';
 import { MenusService } from './menus.service.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import { CreateMenuSchema, UpdateMenuSchema, QueryMenusSchema, SearchMenusSchema, } from './schemas/menu.schema.js';
-const ALLOWED_CATEGORIES = ['rice', 'noodle', 'drink', 'dessert'];
 let MenusController = class MenusController {
     menusService;
     constructor(menusService) {
         this.menusService = menusService;
-    }
-    validatePayload(payload) {
-        if (payload.name !== undefined) {
-            if (typeof payload.name !== 'string' ||
-                payload.name.length < 1 ||
-                payload.name.length > 120) {
-                throw new BadRequestException('name ต้องเป็นข้อความความยาว 1 ถึง 120 อักขระ');
-            }
-        }
-        if (payload.shop !== undefined) {
-            if (typeof payload.shop !== 'string' ||
-                payload.shop.length < 1 ||
-                payload.shop.length > 60) {
-                throw new BadRequestException('shop ต้องเป็นข้อความความยาว 1 ถึง 60 อักขระ');
-            }
-        }
-        if (payload.category !== undefined &&
-            !ALLOWED_CATEGORIES.includes(payload.category)) {
-            throw new BadRequestException('category ต้องเป็น rice, noodle, drink หรือ dessert');
-        }
-        if (payload.price !== undefined) {
-            if (!Number.isInteger(payload.price) ||
-                payload.price < 10 ||
-                payload.price > 500) {
-                throw new BadRequestException('price ต้องเป็นจำนวนเต็มตั้งแต่ 10 ถึง 500');
-            }
-        }
-        if (payload.spicyLevel !== undefined) {
-            if (!Number.isInteger(payload.spicyLevel) ||
-                payload.spicyLevel < 0 ||
-                payload.spicyLevel > 5) {
-                throw new BadRequestException('spicyLevel ต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 5');
-            }
-        }
     }
     findAll(query) {
         return this.menusService.findAll(query.shop, query.maxPrice, query.page, query.limit);
