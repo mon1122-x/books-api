@@ -22,6 +22,8 @@ export declare const CreateBookSchema: z.ZodObject<{
     }>;
     price: z.ZodNumber;
     year: z.ZodNumber;
+    isbn: z.ZodOptional<z.ZodString>;
+    stock: z.ZodOptional<z.ZodNumber>;
 }, z.core.$strip>;
 export declare const UpdateBookSchema: z.ZodObject<{
     title: z.ZodOptional<z.ZodString>;
@@ -37,6 +39,8 @@ export declare const UpdateBookSchema: z.ZodObject<{
     }>>;
     price: z.ZodOptional<z.ZodNumber>;
     year: z.ZodOptional<z.ZodNumber>;
+    isbn: z.ZodOptional<z.ZodOptional<z.ZodString>>;
+    stock: z.ZodOptional<z.ZodOptional<z.ZodNumber>>;
 }, z.core.$strict>;
 export declare const QueryBooksSchema: z.ZodObject<{
     category: z.ZodOptional<z.ZodEnum<{

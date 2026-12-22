@@ -1,0 +1,12 @@
+# dependencies
+node_modules
+
+# environment variables
+.env
+
+# generated prisma client
+/src/generated/prisma
+
+# build artifacts
+dist
+*.tsbuildinfo

@@ -1,22 +1,23 @@
 @host = http://localhost:3000/v1
+@baseUrl = {{host}}/books
 
 ### 1. GET /v1/books?page=1&limit=3 -> 200
-GET {{host}}/books?page=1&limit=3
+GET {{baseUrl}}?page=1&limit=3
 
 ### 2. GET /v1/books?page=0 -> 400 (field: page)
-GET {{host}}/books?page=0
+GET {{baseUrl}}?page=0
 
 ### 3. GET /v1/books?limit=100 -> 400 (field: limit)
-GET {{host}}/books?limit=100
+GET {{baseUrl}}?limit=100
 
 ### 4. GET /v1/books?category=unknown -> 400 (field: category)
-GET {{host}}/books?category=unknown
+GET {{baseUrl}}?category=unknown
 
 ### 5. GET /v1/books/search?q= -> 400
-GET {{host}}/books/search?q=
+GET {{baseUrl}}/search?q=
 
 ### 6. POST /v1/books (ไม่ส่ง title และ price ติดลบ) -> 400
-POST {{host}}/books
+POST {{baseUrl}}
 Content-Type: application/json
 
 {
@@ -27,7 +28,7 @@ Content-Type: application/json
 }
 
 ### 7. POST /v1/books (แอบส่ง id: 1 พร้อมข้อมูลครบ) -> 201
-POST {{host}}/books
+POST {{baseUrl}}
 Content-Type: application/json
 
 {
@@ -40,13 +41,13 @@ Content-Type: application/json
 }
 
 ### 8. PATCH /v1/books/3 ด้วย Body {} -> 400
-PATCH {{host}}/books/3
+PATCH {{baseUrl}}/3
 Content-Type: application/json
 
 {}
 
 ### 9. PATCH /v1/books/3 ด้วย { "id": 99 } -> 400
-PATCH {{host}}/books/3
+PATCH {{baseUrl}}/3
 Content-Type: application/json
 
 {
@@ -54,7 +55,80 @@ Content-Type: application/json
 }
 
 ### 10. GET /v1/books/abc -> 400
-GET {{host}}/books/abc
+GET {{baseUrl}}/abc
 
 ### 11. GET /v1/books/99 -> 404
-GET {{host}}/books/99
+GET {{baseUrl}}/99
+
+### 12. GET /v1/books?category=programming -> 200 (ตรวจ meta เฉพาะหมวด)
+GET {{baseUrl}}?category=programming&page=1&limit=5
+
+### 13. POST /v1/books ด้วย ISBN ใหม่ -> 201
+# @name createBook
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "สถาปัตยกรรมระบบฝั่งเซิร์ฟเวอร์",
+  "author": "อรรถวิท ชังคมานนท์",
+  "category": "programming",
+  "price": 450,
+  "year": 2569,
+  "isbn": "9780000000001",
+  "stock": 2
+}
+
+### 14. POST /v1/books ด้วย ISBN ซ้ำ -> 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "สถาปัตยกรรมระบบฝั่งเซิร์ฟเวอร์ (ซ้ำ)",
+  "author": "อรรถวิท ชังคมานนท์",
+  "category": "programming",
+  "price": 450,
+  "year": 2569,
+  "isbn": "9780000000001",
+  "stock": 1
+}
+
+### 15. POST /v1/books โดยส่ง price เป็นข้อความ -> 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "ราคาผิดชนิด",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": "abc",
+  "year": 2569
+}
+
+### 16. GET รายการที่เพิ่งสร้าง -> 200
+GET {{baseUrl}}/{{createBook.response.body.$.id}}
+
+### 17. PATCH รายการที่เพิ่งสร้าง (price, stock) -> 200
+PATCH {{baseUrl}}/{{createBook.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "price": 460,
+  "stock": 3
+}
+
+### 18. PATCH id ที่ไม่มีอยู่ -> 404
+PATCH {{baseUrl}}/999999
+Content-Type: application/json
+
+{
+  "price": 460
+}
+
+### 19. DELETE รายการที่เพิ่งสร้าง -> 204
+DELETE {{baseUrl}}/{{createBook.response.body.$.id}}
+
+### 20. GET รายการที่เพิ่งลบ -> 404
+GET {{baseUrl}}/{{createBook.response.body.$.id}}
+
+### 21. DELETE id ที่ไม่มีอยู่ -> 404
+DELETE {{baseUrl}}/999999

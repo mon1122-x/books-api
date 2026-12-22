@@ -22,8 +22,8 @@ let BooksController = class BooksController {
     findAll(query) {
         return this.booksService.findAll(query.category, query.page, query.limit);
     }
-    search(query) {
-        return { data: this.booksService.search(query.q) };
+    async search(query) {
+        return { data: await this.booksService.search(query.q) };
     }
     findOne(id) {
         return this.booksService.findOne(id);
@@ -34,8 +34,8 @@ let BooksController = class BooksController {
     update(id, dto) {
         return this.booksService.update(id, dto);
     }
-    remove(id) {
-        this.booksService.remove(id);
+    async remove(id) {
+        await this.booksService.remove(id);
     }
 };
 __decorate([
@@ -50,7 +50,7 @@ __decorate([
     __param(0, Query(new ZodValidationPipe(SearchBooksSchema))),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], BooksController.prototype, "search", null);
 __decorate([
     Get(':id'),
@@ -80,7 +80,7 @@ __decorate([
     __param(0, Param('id', ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], BooksController.prototype, "remove", null);
 BooksController = __decorate([
     Controller({ path: 'books', version: '1' }),

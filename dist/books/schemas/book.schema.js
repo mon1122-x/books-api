@@ -18,6 +18,12 @@ export const CreateBookSchema = z.object({
         .min(0, 'ราคาต้องไม่ติดลบ')
         .max(10000),
     year: z.number().int().min(2500).max(2600),
+    isbn: z.string().trim().max(20).optional(),
+    stock: z
+        .number()
+        .int('stock ต้องเป็นจำนวนเต็ม')
+        .min(0, 'stock ต้องไม่ติดลบ')
+        .optional(),
 });
 export const UpdateBookSchema = CreateBookSchema.partial()
     .strict()

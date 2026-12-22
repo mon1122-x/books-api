@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import 'reflect-metadata';
 import { VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -9,6 +10,7 @@ async function bootstrap() {
         instrument: ObserveInstrument,
     });
     app.enableVersioning({ type: VersioningType.URI });
+    app.enableShutdownHooks();
     await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();

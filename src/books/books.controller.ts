@@ -35,10 +35,10 @@ export class BooksController {
   }
 
   @Get('search')
-  search(
+  async search(
     @Query(new ZodValidationPipe(SearchBooksSchema)) query: SearchBooksDto,
   ) {
-    return { data: this.booksService.search(query.q) };
+    return { data: await this.booksService.search(query.q) };
   }
 
   @Get(':id')
@@ -61,7 +61,7 @@ export class BooksController {
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.booksService.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.booksService.remove(id);
   }
 }
