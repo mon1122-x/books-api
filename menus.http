@@ -1,64 +1,121 @@
 @host = http://localhost:3000/v1
+@baseUrl = {{host}}/menus
 
-### 1. GET /v1/menus?page=1&limit=3 -> 200
-GET {{host}}/menus?page=1&limit=3
+### 1. GET รายการหน้าแรก (หลัง seed) -> 200
+GET {{baseUrl}}?page=1&limit=3
 
-### 2. GET /v1/menus?shop=Jay Lek Kitchen&maxPrice=55 -> 200
-GET {{host}}/menus?shop=Jay Lek Kitchen&maxPrice=55
+### 2. GET กรองตามร้านและราคาสูงสุด -> 200
+GET {{baseUrl}}?shop=ครัวเจ๊เล็ก&maxPrice=80
 
-### 3. GET /v1/menus?maxPrice=-5 -> 400
-GET {{host}}/menus?maxPrice=-5
+### 3. GET ค้นหาจากชื่อหรือร้าน -> 200
+GET {{baseUrl}}/search?q=กะเพรา
 
-### 4. GET /v1/menus?page=0 -> 400
-GET {{host}}/menus?page=0
+### 4. GET query ผิด (maxPrice ติดลบ / page=0 / limit=100 / q ว่าง) -> 400
+GET {{baseUrl}}?maxPrice=-5
+###
+GET {{baseUrl}}?page=0
+###
+GET {{baseUrl}}?limit=100
+###
+GET {{baseUrl}}/search?q=
 
-### 5. GET /v1/menus?limit=100 -> 400
-GET {{host}}/menus?limit=100
+### 5. GET param ผิดรูปแบบ -> 400
+GET {{baseUrl}}/abc
 
-### 6. GET /v1/menus/search?q= -> 400
-GET {{host}}/menus/search?q=
-
-### 7. POST /v1/menus (ข้อมูลไม่ถูกต้อง: price ต่ำกว่า 10, spicyLevel เกิน 5) -> 400
-POST {{host}}/menus
+### 6. POST body ผิดกฎ (price ต่ำกว่า 10, spicyLevel เกิน 5) -> 400
+POST {{baseUrl}}
 Content-Type: application/json
 
 {
+  "sku": "MENU-BAD-01",
   "name": "เมนูทดสอบ",
   "shop": "ร้านทดสอบ",
-  "category": "rice",
+  "category": "food",
   "price": 5,
   "spicyLevel": 9
 }
 
-### 8. POST /v1/menus (แอบส่ง id: 1 มาด้วย) -> 201 (id ถูกตัดทิ้ง ได้ id: 11)
-POST {{host}}/menus
+### 7. POST กฎหมวด (drink แต่ spicyLevel ไม่ใช่ 0) -> 400
+POST {{baseUrl}}
 Content-Type: application/json
 
 {
-  "id": 1,
-  "name": "Pad Kra Pao Talay",
-  "shop": "Jay Lek Kitchen",
-  "category": "rice",
-  "price": 75,
+  "sku": "MENU-BAD-02",
+  "name": "ชาเย็นเผ็ด",
+  "shop": "คาเฟ่หลังมอ",
+  "category": "drink",
+  "price": 45,
+  "spicyLevel": 1
+}
+
+### 8. POST สร้างเมนูใหม่ (sku + price ทศนิยม 2 ตำแหน่ง) -> 201
+# @name createMenu73
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "sku": "MENU-901",
+  "name": "กะเพราทะเลไข่ดาว",
+  "shop": "ครัวเจ๊เล็ก",
+  "category": "food",
+  "price": 85.5,
+  "spicyLevel": 3
+}
+
+### 9. POST ซ้ำ sku เดิม -> 409 (errors[].field = "sku")
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "sku": "MENU-901",
+  "name": "กะเพราทะเลซ้ำ",
+  "shop": "ครัวเจ๊เล็ก",
+  "category": "food",
+  "price": 85,
+  "spicyLevel": 2
+}
+
+### 10. GET อ่านรายการที่เพิ่งสร้าง -> 200 (ตรวจ price เป็น number)
+GET {{baseUrl}}/{{createMenu73.response.body.$.id}}
+
+### 11. PATCH แก้ไขรายการที่เพิ่งสร้าง -> 200
+PATCH {{baseUrl}}/{{createMenu73.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "price": 90.25,
   "spicyLevel": 4
 }
 
-### 9. PATCH /v1/menus/1 ด้วย Body {} -> 400
-PATCH {{host}}/menus/1
+### 12. PATCH body ว่าง / แอบส่ง id -> 400
+PATCH {{baseUrl}}/1
 Content-Type: application/json
 
 {}
-
-### 10. PATCH /v1/menus/1 ด้วย { "id": 99 } -> 400
-PATCH {{host}}/menus/1
+###
+PATCH {{baseUrl}}/1
 Content-Type: application/json
 
 {
   "id": 99
 }
 
-### 11. GET /v1/menus/abc -> 400
-GET {{host}}/menus/abc
+### 13. PATCH รายการที่ไม่มีอยู่ -> 404 (ไม่ใช่ 500)
+PATCH {{baseUrl}}/999999
+Content-Type: application/json
 
-### 12. GET /v1/menus/99 -> 404
-GET {{host}}/menus/99
+{
+  "price": 75
+}
+
+### 14. GET รายการที่ไม่มีอยู่ -> 404
+GET {{baseUrl}}/999999
+
+### 15. DELETE ลบรายการที่เพิ่งสร้าง -> 204
+DELETE {{baseUrl}}/{{createMenu73.response.body.$.id}}
+
+### 16. GET อ่านซ้ำหลังลบ -> 404
+GET {{baseUrl}}/{{createMenu73.response.body.$.id}}
+
+### 17. DELETE รายการที่ไม่มีอยู่ -> 404
+DELETE {{baseUrl}}/999999

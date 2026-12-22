@@ -10,7 +10,6 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import type { MenuCategory } from './menus.data.js';
 import { MenusService } from './menus.service.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
 import {
@@ -33,20 +32,16 @@ export class MenusController {
     @Query(new ZodValidationPipe(QueryMenusSchema))
     query: QueryMenusDto,
   ) {
-    return this.menusService.findAll(
-      query.shop,
-      query.maxPrice,
-      query.page,
-      query.limit,
-    );
+    return this.menusService.findAll(query);
   }
 
   @Get('search')
-  search(
+  async search(
     @Query(new ZodValidationPipe(SearchMenusSchema))
     query: SearchMenusDto,
   ) {
-    return { data: this.menusService.search(query.q) };
+    const data = await this.menusService.search(query.q);
+    return { data };
   }
 
   @Get(':id')
@@ -55,13 +50,11 @@ export class MenusController {
   }
 
   @Post()
+  @HttpCode(201)
   create(
     @Body(new ZodValidationPipe(CreateMenuSchema)) dto: CreateMenuDto,
   ) {
-    return this.menusService.create({
-      ...dto,
-      category: dto.category as MenuCategory,
-    });
+    return this.menusService.create(dto);
   }
 
   @Patch(':id')
@@ -69,15 +62,12 @@ export class MenusController {
     @Param('id', ParseIntPipe) id: number,
     @Body(new ZodValidationPipe(UpdateMenuSchema)) dto: UpdateMenuDto,
   ) {
-    return this.menusService.update(id, {
-      ...dto,
-      category: dto.category as MenuCategory | undefined,
-    });
+    return this.menusService.update(id, dto);
   }
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.menusService.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.menusService.remove(id);
   }
 }
